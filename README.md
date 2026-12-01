@@ -4,6 +4,8 @@ An embeddable AI receptionist for small businesses. It answers customer question
 business's own documents with citations, and books, reschedules and cancels appointments, all
 through LLM tool calling. Add it to any website with one script tag.
 
+**[Live demo →](https://sofiashafique.github.io/receptionist-agent/)**
+
 ![CI](https://github.com/sofiashafique/receptionist-agent/actions/workflows/ci.yml/badge.svg)
 
 ![Chat widget booking an appointment](docs/screenshots/widget.png)
@@ -67,7 +69,7 @@ flowchart LR
 ## Tech stack
 
 Python · FastAPI · OpenAI-compatible LLM APIs (tool calling) · fastembed (semantic search) ·
-pypdf · pytest · GitHub Actions · Docker · Google Cloud Run · Secret Manager
+pypdf · pytest · GitHub Actions · Docker · Azure Container Apps
 
 ## Run locally
 
@@ -88,4 +90,4 @@ python scripts/eval_retrieval.py --embedder fastembed     # retrieval quality
 python scripts/run_evals.py                               # agent behaviour against the real model
 ```
 
-Deployment to Google Cloud Run: see [docs/DEPLOY.md](docs/DEPLOY.md).
+Deployment guides: [Azure Container Apps](docs/DEPLOY_AZURE.md) · [Google Cloud Run](docs/DEPLOY.md).
