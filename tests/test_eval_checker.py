@@ -47,8 +47,13 @@ def test_golden_file_is_well_formed():
     ids = [c["id"] for c in cases]
     assert len(ids) == len(set(ids)), "duplicate case ids"
     tool_names = {
-        "search_docs", "check_availability", "book_appointment", "find_my_bookings",
-        "cancel_appointment", "create_lead", "handoff_to_human",
+        "search_docs",
+        "check_availability",
+        "book_appointment",
+        "find_my_bookings",
+        "cancel_appointment",
+        "create_lead",
+        "handoff_to_human",
     }
     for c in cases:
         assert set(c) <= ALLOWED_KEYS, f"{c['id']} has unknown keys"

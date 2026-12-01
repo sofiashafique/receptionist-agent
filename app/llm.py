@@ -69,5 +69,7 @@ class OpenAIClient:
             ToolCall(tc.id, tc.function.name, parse_arguments(tc.function.arguments))
             for tc in (msg.tool_calls or [])
         ]
-        usage = Usage(resp.usage.prompt_tokens, resp.usage.completion_tokens) if resp.usage else Usage()
+        usage = (
+            Usage(resp.usage.prompt_tokens, resp.usage.completion_tokens) if resp.usage else Usage()
+        )
         return LLMResponse(content=msg.content, tool_calls=calls, usage=usage)

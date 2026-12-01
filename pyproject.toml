@@ -22,3 +22,8 @@ show_missing = true
 
 [tool.ruff]
 line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# Explicit rule set so new ruff releases don't change what CI checks.
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF"]

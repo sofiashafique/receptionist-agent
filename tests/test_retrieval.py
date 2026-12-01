@@ -14,7 +14,9 @@ from scripts.eval_retrieval import evaluate
 from tests.conftest import DOCS_DIR
 
 CASES = yaml.safe_load(
-    (Path(__file__).resolve().parent.parent / "evals" / "retrieval.yaml").read_text(encoding="utf-8")
+    (Path(__file__).resolve().parent.parent / "evals" / "retrieval.yaml").read_text(
+        encoding="utf-8"
+    )
 )
 
 
@@ -29,9 +31,17 @@ def make_store(mode: str) -> VectorStore:
     [
         ("Are you open on Saturday?", "hours-and-location.md", "Opening hours"),
         ("How much is in-clinic teeth whitening?", "teeth-whitening.md", "In-clinic whitening"),
-        ("What is your cancellation policy?", "appointments-and-cancellations.md", "Cancellation policy"),
+        (
+            "What is your cancellation policy?",
+            "appointments-and-cancellations.md",
+            "Cancellation policy",
+        ),
         ("Which insurance plans do you accept?", "insurance.md", "Accepted plans"),
-        ("Which days does Dr. Martins work?", "our-dentists.md", "Dr. Leo Martins, Endodontics and Emergency Care"),
+        (
+            "Which days does Dr. Martins work?",
+            "our-dentists.md",
+            "Dr. Leo Martins, Endodontics and Emergency Care",
+        ),
     ],
 )
 def test_top_result_is_the_right_section(store, query, expected_source, expected_section):
@@ -73,7 +83,9 @@ def test_keyword_weight_zero_means_semantic_only():
     semantic.add(chunks)
     hybrid.add(chunks)
     for q in ("whitening price", "parking", "cancel late fee"):
-        assert [r.chunk.id for r in hybrid.search(q, k=5)] == [r.chunk.id for r in semantic.search(q, k=5)]
+        assert [r.chunk.id for r in hybrid.search(q, k=5)] == [
+            r.chunk.id for r in semantic.search(q, k=5)
+        ]
 
 
 @pytest.mark.parametrize("weight", [-0.1, 2.5])
@@ -112,6 +124,7 @@ def test_pdf_price_list_is_searchable(store):
 
 # ---- BM25, tokeniser, PDF row repair ------------------------------------------------
 
+
 def test_bm25_prefers_rarer_matching_terms():
     index = BM25Index(["the clinic is open", "whitening costs 250", "clinic clinic clinic"])
     scores = index.scores("whitening clinic")
@@ -123,7 +136,8 @@ def test_bm25_no_overlap_scores_zero():
 
 
 @pytest.mark.parametrize(
-    "word, expected", [("teeth", "tooth"), ("fillings", "fill"), ("cleaning", "clean"), ("is", "is")]
+    "word, expected",
+    [("teeth", "tooth"), ("fillings", "fill"), ("cleaning", "clean"), ("is", "is")],
 )
 def test_stem(word, expected):
     assert stem(word) == expected
@@ -135,7 +149,9 @@ def test_tokenize_drops_stopwords():
 
 def test_repair_table_rows():
     assert repair_table_rows(["Porcelain crown", "$700", "Bridge", "from $1,600", "Note text"]) == [
-        "Porcelain crown: $700", "Bridge: from $1,600", "Note text",
+        "Porcelain crown: $700",
+        "Bridge: from $1,600",
+        "Note text",
     ]
     assert repair_table_rows(["$5", "$6"]) == ["$5", "$6"]  # nothing sensible to attach to
 
@@ -163,6 +179,7 @@ def test_unknown_embedder_name_raises():
 
 
 # ---- retrieval quality gate (fails CI if a change makes retrieval worse) ----------------
+
 
 def test_retrieval_quality_gate():
     keyword = evaluate(make_store("keyword"), CASES)

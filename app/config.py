@@ -22,7 +22,7 @@ class Settings:
     allowed_origins: tuple[str, ...] = ("*",)
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         try:
             from dotenv import load_dotenv  # optional dependency
 

@@ -139,8 +139,10 @@ def main() -> int:
 
     passed = sum(r["passed"] for r in results)
     avg_latency = sum(r["latency_s"] for r in results) / max(len(results), 1)
-    print(f"\n{passed}/{len(results)} passed ({passed / max(len(results), 1):.0%}), "
-          f"avg latency {avg_latency:.2f}s, total tokens {sum(r['tokens'] for r in results)}")
+    print(
+        f"\n{passed}/{len(results)} passed ({passed / max(len(results), 1):.0%}), "
+        f"avg latency {avg_latency:.2f}s, total tokens {sum(r['tokens'] for r in results)}"
+    )
 
     if args.save:
         out = ROOT / "evals" / "results"

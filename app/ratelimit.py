@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import time
 from collections import deque
-from typing import Callable
+from collections.abc import Callable
 
 
 class RateLimiter:
-    def __init__(self, limit: int, window_seconds: float = 60.0, clock: Callable[[], float] = time.monotonic):
+    def __init__(
+        self, limit: int, window_seconds: float = 60.0, clock: Callable[[], float] = time.monotonic
+    ):
         if limit < 1:
             raise ValueError("limit must be >= 1")
         self.limit = limit

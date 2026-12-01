@@ -28,7 +28,7 @@ class BM25Index:
     def scores(self, query: str) -> list[float]:
         terms = tokenize(query)
         out = []
-        for counts, length in zip(self.doc_tokens, self.doc_len):
+        for counts, length in zip(self.doc_tokens, self.doc_len, strict=False):
             score = 0.0
             for t in terms:
                 tf = counts.get(t, 0)

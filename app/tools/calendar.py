@@ -4,9 +4,10 @@ backend will implement the same two methods."""
 from __future__ import annotations
 
 import secrets
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
-from typing import Callable, Protocol
+from typing import Protocol
 
 from app.tools.base import Tool, ToolError
 from app.tools.crm import validate_contact
@@ -125,7 +126,8 @@ class InMemoryCalendar:
         key = _norm(validate_contact(contact))
         now = self.now()
         mine = [
-            b for b in self.bookings
+            b
+            for b in self.bookings
             if _norm(b.contact) == key and datetime.combine(b.day, b.slot) > now
         ]
         return [
@@ -144,7 +146,11 @@ class InMemoryCalendar:
         for b in self.bookings:
             if b.id == booking_id.strip() and _norm(b.contact) == key:
                 self.bookings.remove(b)
-                return {"cancelled": b.id, "day": b.day.isoformat(), "time": b.slot.strftime("%H:%M")}
+                return {
+                    "cancelled": b.id,
+                    "day": b.day.isoformat(),
+                    "time": b.slot.strftime("%H:%M"),
+                }
         # Same message whether the ID is wrong or the contact doesn't match: don't leak
         # whether a booking exists to someone who doesn't own it.
         raise ToolError("No booking found with that ID for this contact.")

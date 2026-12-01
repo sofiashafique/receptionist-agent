@@ -5,12 +5,12 @@ import pytest
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-from app.agent import Agent  # noqa: E402
-from app.main import create_app  # noqa: E402
-from app.ratelimit import RateLimiter  # noqa: E402
-from tests.conftest import FakeLLM, answer, call  # noqa: E402
+from app.agent import Agent
+from app.main import create_app
+from app.ratelimit import RateLimiter
+from tests.conftest import FakeLLM, answer, call
 
 pytestmark = pytest.mark.api
 
@@ -56,7 +56,9 @@ def test_landing_page_embeds_widget(client_and_llm):
 def test_console_page(client_and_llm):
     client, _ = client_and_llm
     res = client.get("/console")
-    assert res.status_code == 200 and 'id="messages"' in res.text and "Behind the scenes" in res.text
+    assert (
+        res.status_code == 200 and 'id="messages"' in res.text and "Behind the scenes" in res.text
+    )
 
 
 def test_widget_script(client_and_llm):
@@ -72,11 +74,16 @@ def test_chat_allows_cross_origin_widget(client_and_llm):
     llm.responses = [answer("hi")]
     preflight = client.options(
         "/chat",
-        headers={"Origin": "https://client-site.example", "Access-Control-Request-Method": "POST",
-                 "Access-Control-Request-Headers": "content-type"},
+        headers={
+            "Origin": "https://client-site.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
     )
     assert preflight.status_code == 200
-    res = client.post("/chat", json={"message": "hi"}, headers={"Origin": "https://client-site.example"})
+    res = client.post(
+        "/chat", json={"message": "hi"}, headers={"Origin": "https://client-site.example"}
+    )
     assert res.headers["access-control-allow-origin"] in ("*", "https://client-site.example")
 
 
@@ -106,7 +113,9 @@ def test_sessions_are_isolated(client_and_llm):
     assert all(m["content"] != "secret" for m in llm.calls[1]["messages"])
 
 
-@pytest.mark.parametrize("payload", [{}, {"message": ""}, {"message": "   "}, {"message": "x" * 2001}])
+@pytest.mark.parametrize(
+    "payload", [{}, {"message": ""}, {"message": "   "}, {"message": "x" * 2001}]
+)
 def test_invalid_messages_rejected(client_and_llm, payload):
     client, llm = client_and_llm
     assert client.post("/chat", json=payload).status_code == 422

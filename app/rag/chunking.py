@@ -51,7 +51,9 @@ def chunk_markdown(text: str, source: str, max_chars: int = 800, overlap: int = 
         if not body.strip():
             continue
         for piece in _window(body, max_chars, overlap):
-            chunks.append(Chunk(id=f"{source}#{len(chunks)}", source=source, heading=heading, text=piece))
+            chunks.append(
+                Chunk(id=f"{source}#{len(chunks)}", source=source, heading=heading, text=piece)
+            )
     return chunks
 
 

@@ -10,7 +10,8 @@ from tests.conftest import NOW, FakeLLM, answer, call
 def test_abandoned_paragraph_with_invisible_chars_is_removed():
     glitched = (
         "Your appointment for Tuesday 2026-12-08 at 10:00 AM has been cancelled. If you'd like "
-        "to book a new time or need anything else, just let me me​​​​ ​  …​  ​  ...​"
+        "to book a new time or need anything else, just let me me"
+        "\u200b\u200b\u200b\u200b \u200b  …\u200b  \u200b  ...\u200b"
         "\n\nYour appointment for Tuesday 2026-12-08 at 10:00 AM has been cancelled."
         "\n\nIf you'd like to book a new time or need any other assistance, just let me know!"
     )
@@ -52,11 +53,20 @@ def test_present_value_leaves_reply_alone():
 
 # ---- end to end through the agent ------------------------------------------------
 
+
 def test_agent_guarantees_exact_booking_id(registry, services):
     llm = FakeLLM(
         [
-            call("book_appointment", day="2026-12-07", time="10:00", name="Sara", contact="sara@example.com"),
-            answer("Your check-up is confirmed! Booking ID: `0f546bd5?` – actually `0f546bd7`"),
+            call(
+                "book_appointment",
+                day="2026-12-07",
+                time="10:00",
+                name="Sara",
+                contact="sara@example.com",
+            ),
+            answer(
+                "Your check-up is confirmed! Booking ID: `0f546bd5?` \u2013 actually `0f546bd7`"
+            ),
         ]
     )
     from app.agent import Agent
@@ -72,7 +82,13 @@ def test_failed_booking_adds_no_id(registry):
 
     llm = FakeLLM(
         [
-            call("book_appointment", day="2026-12-06", time="10:00", name="Sara", contact="sara@example.com"),
+            call(
+                "book_appointment",
+                day="2026-12-06",
+                time="10:00",
+                name="Sara",
+                contact="sara@example.com",
+            ),
             answer("Sorry, we're closed on Sundays."),
         ]
     )

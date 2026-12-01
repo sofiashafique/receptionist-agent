@@ -20,7 +20,9 @@ def build_page(html: str, backend_url: str) -> str:
     if not backend.startswith("https://"):
         raise ValueError("Backend URL must start with https://")
     replacements = {
-        '<script src="/widget.js" defer': f'<script src="{backend}/widget.js" defer data-api="{backend}"',
+        '<script src="/widget.js" defer': (
+            f'<script src="{backend}/widget.js" defer data-api="{backend}"'
+        ),
         'href="/console"': f'href="{backend}/console"',
         'href="/docs"': f'href="{backend}/docs"',
         'href="/"': 'href="./"',  # Pages serves under /<repo>/, so the home link must be relative

@@ -35,7 +35,7 @@ PRICES = [
 def build(path: Path = OUT) -> Path:
     styles = getSampleStyleSheet()
     doc = SimpleDocTemplate(str(path), pagesize=A4, title="Bright Smile Dental Price List")
-    table = Table([("Treatment", "Price")] + PRICES, colWidths=[360, 110])
+    table = Table([("Treatment", "Price"), *PRICES], colWidths=[360, 110])
     table.setStyle(
         TableStyle(
             [

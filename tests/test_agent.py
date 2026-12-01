@@ -23,7 +23,9 @@ def test_direct_answer_without_tools(registry):
 
 
 def test_tool_result_is_fed_back_to_llm(registry):
-    llm = FakeLLM([call("search_docs", query="Saturday hours"), answer("Sat 10-2 [hours-and-location.md]")])
+    llm = FakeLLM(
+        [call("search_docs", query="Saturday hours"), answer("Sat 10-2 [hours-and-location.md]")]
+    )
     result = make_agent(llm, registry).run("Are you open Saturday?")
 
     assert result.reply.startswith("Sat 10-2")
@@ -40,8 +42,13 @@ def test_full_booking_conversation(registry, services):
         [
             call("check_availability", day="2026-12-03"),
             call(
-                "book_appointment", call_id="c2", day="2026-12-03", time="09:00",
-                name="Sara Ali", contact="sara@example.com", reason="Check-up",
+                "book_appointment",
+                call_id="c2",
+                day="2026-12-03",
+                time="09:00",
+                name="Sara Ali",
+                contact="sara@example.com",
+                reason="Check-up",
             ),
             answer("You're booked for Thursday 3 Dec at 09:00."),
         ]
@@ -70,7 +77,13 @@ def test_multiple_tool_calls_in_one_step(registry):
 def test_tool_error_lets_agent_recover(registry):
     llm = FakeLLM(
         [
-            call("book_appointment", day="2026-12-06", time="10:00", name="Sara", contact="sara@example.com"),
+            call(
+                "book_appointment",
+                day="2026-12-06",
+                time="10:00",
+                name="Sara",
+                contact="sara@example.com",
+            ),
             answer("We're closed on Sundays. Would Monday work?"),
         ]
     )
@@ -148,6 +161,7 @@ def test_max_steps_must_be_positive(registry):
 
 
 # ---- helpers ----------------------------------------------------------------------
+
 
 def test_trim_history_never_starts_with_tool_message():
     msgs = [

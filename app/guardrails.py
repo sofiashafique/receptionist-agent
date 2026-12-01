@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-_INVISIBLE = re.compile(r"[​-‏⁠﻿]")
+_INVISIBLE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
 _TRAILING_JUNK = re.compile(r"(?:[\s.…]*(?:\.\.\.|…)[\s.…]*)+$")
 
 

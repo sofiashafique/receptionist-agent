@@ -10,12 +10,17 @@ def _tool(name="echo", handler=lambda text: {"text": text}):
     return Tool(
         name=name,
         description="Echo text",
-        parameters={"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
+        parameters={
+            "type": "object",
+            "properties": {"text": {"type": "string"}},
+            "required": ["text"],
+        },
         handler=handler,
     )
 
 
 # ---- registry -----------------------------------------------------------------
+
 
 def test_schema_is_openai_function_format():
     schema = _tool().schema()
@@ -69,12 +74,18 @@ def test_unexpected_exception_is_hidden():
 
 def test_default_registry_exposes_all_tools(registry):
     assert set(registry.names) == {
-        "search_docs", "check_availability", "book_appointment", "find_my_bookings",
-        "cancel_appointment", "create_lead", "handoff_to_human",
+        "search_docs",
+        "check_availability",
+        "book_appointment",
+        "find_my_bookings",
+        "cancel_appointment",
+        "create_lead",
+        "handoff_to_human",
     }
 
 
 # ---- contact validation & CRM ---------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "contact", ["sara@example.com", "+92 300 1234567", "(555) 010-2020", "03001234567"]
@@ -95,7 +106,7 @@ def test_lead_is_created_then_updated_not_duplicated():
     second = crm.upsert_lead("Sara", "sara@example.com", "Whitening", "Wants Saturday")
     assert first["status"] == "created" and second["status"] == "updated"
     assert first["lead_id"] == second["lead_id"] and len(crm.leads) == 1
-    assert list(crm.leads.values())[0].notes == ["Asked about price", "Wants Saturday"]
+    assert next(iter(crm.leads.values())).notes == ["Asked about price", "Wants Saturday"]
 
 
 def test_create_lead_tool_rejects_bad_contact(registry, services):
@@ -104,6 +115,7 @@ def test_create_lead_tool_rejects_bad_contact(registry, services):
 
 
 # ---- other tools through the registry ---------------------------------------------
+
 
 def test_search_docs_returns_sources(registry):
     result = registry.call("search_docs", {"query": "cancellation fee"})
@@ -142,13 +154,17 @@ def test_check_availability_reports_weekday_and_closed_days(registry):
 def test_reschedule_flow_through_registry(registry, services):
     contact = "sara@example.com"
     old = registry.call(
-        "book_appointment", {"day": "2026-12-07", "time": "10:00", "name": "Sara", "contact": contact}
+        "book_appointment",
+        {"day": "2026-12-07", "time": "10:00", "name": "Sara", "contact": contact},
     )
     found = registry.call("find_my_bookings", {"contact": contact})["bookings"]
     assert found[0]["booking_id"] == old["booking_id"]
     new = registry.call(
-        "book_appointment", {"day": "2026-12-08", "time": "10:00", "name": "Sara", "contact": contact}
+        "book_appointment",
+        {"day": "2026-12-08", "time": "10:00", "name": "Sara", "contact": contact},
     )
-    cancelled = registry.call("cancel_appointment", {"booking_id": old["booking_id"], "contact": contact})
+    cancelled = registry.call(
+        "cancel_appointment", {"booking_id": old["booking_id"], "contact": contact}
+    )
     assert new["ok"] and cancelled["ok"]
     assert [b.day.isoformat() for b in services.calendar.bookings] == ["2026-12-08"]

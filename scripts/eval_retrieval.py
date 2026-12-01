@@ -72,13 +72,17 @@ SWEEP_WEIGHTS = (1.0, 0.75, 0.5, 0.35, 0.25, 0.1)
 
 def sweep(embedder: str, cases: list[dict]) -> None:
     """Try several keyword weights for hybrid fusion and print the scores side by side."""
-    print(f"{'setting':<14}{'direct@3':>9}{'para@3':>8}{'exact@3':>8}{'all@3':>7}{'all@1':>7}{'MRR':>7}")
+    print(
+        f"{'setting':<14}{'direct@3':>9}{'para@3':>8}{'exact@3':>8}{'all@3':>7}{'all@1':>7}{'MRR':>7}"
+    )
     base = build_store("hybrid", embedder)  # embed once, then re-weight the same index
 
     def row(label: str, r: dict) -> None:
-        print(f"{label:<14}{r['direct']['hit@3']:>9.0%}{r['paraphrase']['hit@3']:>8.0%}"
-              f"{r['exact']['hit@3']:>8.0%}{r['all']['hit@3']:>7.0%}{r['all']['hit@1']:>7.0%}"
-              f"{r['all']['mrr']:>7.2f}")
+        print(
+            f"{label:<14}{r['direct']['hit@3']:>9.0%}{r['paraphrase']['hit@3']:>8.0%}"
+            f"{r['exact']['hit@3']:>8.0%}{r['all']['hit@3']:>7.0%}{r['all']['hit@1']:>7.0%}"
+            f"{r['all']['mrr']:>7.2f}"
+        )
 
     base.mode = "semantic"
     row("semantic only", evaluate(base, cases))
@@ -110,7 +114,9 @@ def main() -> int:
         for kind in ("direct", "paraphrase", "exact", "all"):
             if kind in report:
                 r = report[kind]
-                print(f"{mode:<10}{kind:<12}{r['n']:>4}{r['hit@1']:>8.0%}{r['hit@3']:>8.0%}{r['mrr']:>7.2f}")
+                print(
+                    f"{mode:<10}{kind:<12}{r['n']:>4}{r['hit@1']:>8.0%}{r['hit@3']:>8.0%}{r['mrr']:>7.2f}"
+                )
         if args.show_misses and report["all"]["misses"]:
             print("  misses: " + "; ".join(report["all"]["misses"]))
         print()

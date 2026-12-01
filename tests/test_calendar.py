@@ -4,7 +4,7 @@ from app.tools.base import ToolError
 from app.tools.calendar import InMemoryCalendar
 from tests.conftest import NOW
 
-BOOK = dict(name="Sara Ali", contact="sara@example.com", reason="Check-up")
+BOOK = {"name": "Sara Ali", "contact": "sara@example.com", "reason": "Check-up"}
 
 
 def test_weekday_has_sixteen_half_hour_slots(calendar):
@@ -14,7 +14,14 @@ def test_weekday_has_sixteen_half_hour_slots(calendar):
 
 def test_saturday_has_short_hours(calendar):
     assert calendar.available_slots("2026-12-05") == [
-        "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",
+        "10:00",
+        "10:30",
+        "11:00",
+        "11:30",
+        "12:00",
+        "12:30",
+        "13:00",
+        "13:30",
     ]
 
 
@@ -79,6 +86,7 @@ def test_custom_slot_length():
 
 # ---- contact validation, lookup and cancellation ----------------------------------
 
+
 def test_booking_rejects_invalid_contact(calendar):
     # Regression: the agent accepted "123" as a phone number.
     with pytest.raises(ToolError, match="not a valid"):
@@ -95,7 +103,10 @@ def test_find_by_contact_returns_only_own_future_bookings(calendar):
     calendar.book("2026-12-03", "09:00", **BOOK)
     calendar.book("2026-12-03", "10:00", name="Omar", contact="0300 1234567", reason="")
     mine = calendar.find_by_contact("SARA@example.com ")
-    assert [(b["day"], b["time"]) for b in mine] == [("2026-12-03", "09:00"), ("2026-12-07", "10:00")]
+    assert [(b["day"], b["time"]) for b in mine] == [
+        ("2026-12-03", "09:00"),
+        ("2026-12-07", "10:00"),
+    ]
     assert mine[0]["weekday"] == "Thursday"
 
 
@@ -119,7 +130,9 @@ def test_cancel_with_matching_phone_formatting(calendar):
     assert calendar.cancel(b["booking_id"], "0300 1234567")["cancelled"] == b["booking_id"]
 
 
-@pytest.mark.parametrize("booking_id, contact", [("wrongid", "sara@example.com"), (None, "omar@example.com")])
+@pytest.mark.parametrize(
+    "booking_id, contact", [("wrongid", "sara@example.com"), (None, "omar@example.com")]
+)
 def test_cancel_requires_id_and_matching_contact(calendar, booking_id, contact):
     real = calendar.book("2026-12-03", "11:00", **BOOK)["booking_id"]
     with pytest.raises(ToolError, match="No booking found"):
