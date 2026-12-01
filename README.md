@@ -8,7 +8,7 @@ through LLM tool calling. Add it to any website with one script tag.
 
 ![CI](https://github.com/sofiashafique/receptionist-agent/actions/workflows/ci.yml/badge.svg)
 
-![Chat widget booking an appointment](docs/screenshots/widget.png)
+![Chat widget booking an appointment](assets/widget.png)
 
 > Demo business: **Bright Smile Dental**, a fictional clinic.
 
@@ -90,4 +90,4 @@ python scripts/eval_retrieval.py --embedder fastembed     # retrieval quality
 python scripts/run_evals.py                               # agent behaviour against the real model
 ```
 
-Deployment guides: [Azure Container Apps](docs/DEPLOY_AZURE.md) · [Google Cloud Run](docs/DEPLOY.md).
+
