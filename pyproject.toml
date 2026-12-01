@@ -1,0 +1,24 @@
+[project]
+name = "receptionist-agent"
+version = "0.1.0"
+description = "AI receptionist agent: RAG over business docs + tool calling for bookings, leads and human handoff."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "api: tests that need FastAPI installed",
+]
+
+[tool.coverage.run]
+source = ["app"]
+
+[tool.coverage.report]
+# Thin SDK wrappers: exercised by the eval runner against the real API, not unit tests.
+exclude_also = ["class OpenAIClient", "class SentenceTransformerEmbedder"]
+fail_under = 85
+show_missing = true
+
+[tool.ruff]
+line-length = 100

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent Console: AI Receptionist</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --line: #e4e7ec; --text: #1d2433; --muted: #6b7385;
+    --brand: #0f766e; --brand-soft: #e6f4f2; --user: #0f766e; --ok: #15803d; --err: #b91c1c;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--text); background: var(--bg); height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+           background: var(--panel); border-bottom: 1px solid var(--line); }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--brand); color: #fff;
+          display: grid; place-items: center; font-weight: 700; }
+  header h1 { font-size: 16px; margin: 0; }
+  header p { margin: 0; font-size: 12px; color: var(--muted); }
+  .new { margin-left: auto; }
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
+  .chat { display: flex; flex-direction: column; min-height: 0; }
+  #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 75%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .bot { background: var(--panel); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .user { background: var(--user); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .typing { color: var(--muted); font-style: italic; }
+  .bot { white-space: normal; }
+  .bot p { margin: 0 0 6px; } .bot p:last-child { margin-bottom: 0; }
+  .bot ul, .bot ol { margin: 4px 0 6px; padding-left: 20px; }
+  .bot li { margin: 1px 0; }
+  .src { display: inline-block; font-size: 11px; font-weight: 600; color: var(--brand);
+         background: var(--brand-soft); border-radius: 6px; padding: 1px 7px; margin: 0 2px;
+         vertical-align: 1px; white-space: nowrap; }
+  .src::before { content: "📄 "; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 10px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 12px;
+          font-size: 13px; cursor: pointer; color: var(--text); }
+  .chip:hover { border-color: var(--brand); color: var(--brand); }
+  form { display: flex; gap: 10px; padding: 14px 20px; background: var(--panel); border-top: 1px solid var(--line); }
+  input { flex: 1; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  input:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+  button { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: #fff;
+           font: inherit; font-weight: 600; cursor: pointer; }
+  button.secondary, .linkbtn { background: transparent; color: var(--brand); border: 1px solid var(--line); font-weight: 500; }
+  .linkbtn { padding: 10px 18px; border-radius: 10px; text-decoration: none; font-size: 15px; }
+  header { gap: 12px; } header .secondary + .secondary { margin-left: 0; }
+  button:disabled { opacity: .5; cursor: default; }
+  aside { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+             margin: 0; padding: 16px 18px 10px; }
+  #trace { flex: 1; overflow-y: auto; padding: 0 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .turn { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .turn .q { font-weight: 600; margin-bottom: 6px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .tool { border-left: 3px solid var(--ok); padding: 4px 8px; margin: 6px 0; background: #fafbfc; }
+  .tool.fail { border-left-color: var(--err); }
+  .tool .name { font-family: var(--mono); font-weight: 600; }
+  .tool .args, .tool .error { font-family: var(--mono); font-size: 11.5px; color: var(--muted); word-break: break-word; }
+  .tool .error { color: var(--err); }
+  .none { color: var(--muted); font-style: italic; }
+  .empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } aside { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BS</div>
+  <div>
+    <h1>Agent Console</h1>
+    <p>Same assistant as the website widget, with every tool call, token and millisecond visible</p>
+  </div>
+  <a class="secondary new linkbtn" href="/">← Clinic website</a>
+  <button class="secondary" id="reset" type="button">New conversation</button>
+</header>
+
+<main>
+  <section class="chat">
+    <div id="messages"></div>
+    <div class="chips" id="chips"></div>
+    <form id="form">
+      <input id="input" autocomplete="off" placeholder="Ask about hours, prices, or book an appointment…" maxlength="2000" />
+      <button id="send" type="submit">Send</button>
+    </form>
+  </section>
+  <aside>
+    <h2>Behind the scenes</h2>
+    <div id="trace"><div class="empty">Each message shows the tools the agent called, their inputs, and tokens and latency.</div></div>
+  </aside>
+</main>
+
+<script>
+  const EXAMPLES = [
+    "Are you open on Saturday?",
+    "How much is teeth whitening?",
+    "What happens if I cancel late?",
+    "Book a check-up next Monday at 10am",
+    "How much do braces cost?",
+  ];
+  const GREETING = "Hi! I'm the Bright Smile Dental assistant. I can answer questions about our services, prices and policies, or book an appointment for you.";
+
+  const $ = (id) => document.getElementById(id);
+  let sessionId = null;
+
+  // Model output is untrusted: escape EVERYTHING first, then add a tiny safe subset of
+  // formatting (bold, bullet/numbered lists, source badges). No raw HTML ever gets through.
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function inline(s) {
+    return s
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      // Source badges for "[file.md]", "【file.md】" or a bare "file.md" (one pass, no double-wrap).
+      .replace(/(?:\[|【)\s*([\w-]+\.(?:md|pdf))\s*(?:\]|】)|\b([\w-]+\.(?:md|pdf))\b/g,
+               (_, bracketed, bare) => `<span class="src">${bracketed || bare}</span>`);
+  }
+
+  function renderMarkdown(text) {
+    const lines = escapeHtml(text).split(/\r?\n/);
+    let html = "", list = null;
+    const close = () => { if (list) { html += `</${list}>`; list = null; } };
+    for (const raw of lines) {
+      const line = raw.trim();
+      const bullet = line.match(/^[-*•]\s+(.*)$/);
+      const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+      if (bullet || numbered) {
+        const type = bullet ? "ul" : "ol";
+        if (list !== type) { close(); html += `<${type}>`; list = type; }
+        html += `<li>${inline((bullet || numbered)[1])}</li>`;
+      } else {
+        close();
+        if (line) html += `<p>${inline(line)}</p>`;
+      }
+    }
+    close();
+    return html;
+  }
+
+  function addMessage(role, text, extraClass = "") {
+    const el = document.createElement("div");
+    el.className = `msg ${role} ${extraClass}`.trim();
+    if (role === "bot" && !extraClass) el.innerHTML = renderMarkdown(text);  // escaped above
+    else el.textContent = text;
+    $("messages").appendChild(el);
+    $("messages").scrollTop = $("messages").scrollHeight;
+    return el;
+  }
+
+  function addTrace(question, trace) {
+    const empty = $("trace").querySelector(".empty");
+    if (empty) empty.remove();
+
+    const turn = document.createElement("div");
+    turn.className = "turn";
+
+    const q = document.createElement("div");
+    q.className = "q";
+    q.textContent = `"${question}"`;
+    turn.appendChild(q);
+
+    const stats = document.createElement("div");
+    stats.className = "stats";
+    const tokens = trace.prompt_tokens + trace.completion_tokens;
+    [`${(trace.latency_ms / 1000).toFixed(2)}s`, `${tokens} tokens`, `${trace.steps} step(s)`, trace.stopped_reason]
+      .forEach((s) => { const span = document.createElement("span"); span.textContent = s; stats.appendChild(span); });
+    turn.appendChild(stats);
+
+    if (!trace.tool_calls.length) {
+      const none = document.createElement("div");
+      none.className = "none";
+      none.textContent = "No tools used: answered directly";
+      turn.appendChild(none);
+    }
+    for (const t of trace.tool_calls) {
+      const box = document.createElement("div");
+      box.className = "tool" + (t.ok ? "" : " fail");
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = `${t.ok ? "✓" : "✗"} ${t.name}`;
+      const args = document.createElement("div");
+      args.className = "args";
+      args.textContent = JSON.stringify(t.arguments);
+      box.append(name, args);
+      if (t.error) {
+        const err = document.createElement("div");
+        err.className = "error";
+        err.textContent = t.error;
+        box.appendChild(err);
+      }
+      turn.appendChild(box);
+    }
+    if (trace.error) {
+      const err = document.createElement("div");
+      err.className = "tool fail";
+      err.textContent = trace.error;
+      turn.appendChild(err);
+    }
+    $("trace").prepend(turn);
+  }
+
+  async function send(text) {
+    text = text.trim();
+    if (!text) return;
+    addMessage("user", text);
+    $("input").value = "";
+    $("send").disabled = true;
+    const typing = addMessage("bot", "Thinking…", "typing");
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, session_id: sessionId }),
+      });
+      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      const data = await res.json();
+      sessionId = data.session_id;
+      typing.remove();
+      addMessage("bot", data.reply);
+      addTrace(text, data.trace);
+    } catch (e) {
+      typing.remove();
+      addMessage("bot", "Sorry, I couldn't reach the server. Please try again.");
+    } finally {
+      $("send").disabled = false;
+      $("input").focus();
+    }
+  }
+
+  function reset() {
+    sessionId = null;
+    $("messages").innerHTML = "";
+    $("trace").innerHTML = '<div class="empty">Each message shows the tools the agent called, their inputs, and tokens and latency.</div>';
+    addMessage("bot", GREETING);
+  }
+
+  for (const ex of EXAMPLES) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = ex;
+    chip.onclick = () => send(ex);
+    $("chips").appendChild(chip);
+  }
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); send($("input").value); });
+  $("reset").addEventListener("click", reset);
+  reset();
+</script>
+</body>
+</html>

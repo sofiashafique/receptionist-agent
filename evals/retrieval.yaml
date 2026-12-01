@@ -1,0 +1,61 @@
+# Retrieval evaluation set: does search_docs find the document that answers the question?
+# kind: direct     = question uses the documents' own words (keyword search should do well)
+#       paraphrase = everyday wording that doesn't match the documents (needs semantic search)
+#       exact      = hinges on a specific name/number (insurer, person, street, bus route), where
+#                    keyword search is known to help and embeddings can blur look-alike terms
+# relevant: any of these source files counts as a hit.
+
+- {q: "What time do you open on Saturday?", relevant: [hours-and-location.md, faq.md], kind: direct}
+- {q: "Are you closed on public holidays?", relevant: [hours-and-location.md], kind: direct}
+- {q: "Where can I park?", relevant: [hours-and-location.md], kind: direct}
+- {q: "Which bus goes to the clinic?", relevant: [hours-and-location.md], kind: direct}
+- {q: "What is your email address?", relevant: [hours-and-location.md], kind: direct}
+- {q: "Which days does Dr. Martins work?", relevant: [our-dentists.md], kind: direct}
+- {q: "Who is the hygienist?", relevant: [our-dentists.md], kind: direct}
+- {q: "How much is a check-up and cleaning?", relevant: [check-ups-and-cleaning.md, price-list.pdf], kind: direct}
+- {q: "How often should I get a check-up?", relevant: [check-ups-and-cleaning.md], kind: direct}
+- {q: "How much is teeth whitening?", relevant: [teeth-whitening.md, price-list.pdf], kind: direct}
+- {q: "Is whitening safe during pregnancy?", relevant: [teeth-whitening.md, faq.md], kind: direct}
+- {q: "What is the price of a filling?", relevant: [fillings.md, price-list.pdf], kind: direct}
+- {q: "How long do fillings last?", relevant: [fillings.md], kind: direct}
+- {q: "How much does root canal treatment cost?", relevant: [root-canal-treatment.md, price-list.pdf], kind: direct}
+- {q: "How much is a wisdom tooth extraction?", relevant: [extractions.md, price-list.pdf], kind: direct}
+- {q: "What does a porcelain crown cost?", relevant: [crowns-and-bridges.md, price-list.pdf], kind: direct}
+- {q: "How much is a children's check-up?", relevant: [childrens-dentistry.md, price-list.pdf], kind: direct}
+- {q: "What are fissure sealants?", relevant: [childrens-dentistry.md], kind: direct}
+- {q: "What is the emergency consultation fee?", relevant: [emergency-care.md, price-list.pdf], kind: direct}
+- {q: "What is your cancellation policy?", relevant: [appointments-and-cancellations.md], kind: direct}
+- {q: "Which insurance plans do you accept?", relevant: [insurance.md], kind: direct}
+- {q: "Do you offer payment plans?", relevant: [payments-and-fees.md], kind: direct}
+- {q: "What should new patients bring?", relevant: [new-patients.md], kind: direct}
+- {q: "Do you offer braces?", relevant: [services-we-do-not-offer.md], kind: direct}
+- {q: "What languages do you speak?", relevant: [about-the-clinic.md], kind: direct}
+- {q: "Is the clinic wheelchair accessible?", relevant: [about-the-clinic.md, hours-and-location.md], kind: direct}
+- {q: "How much is deep cleaning?", relevant: [gum-care.md, price-list.pdf], kind: direct}
+- {q: "What should I avoid after whitening?", relevant: [aftercare.md, teeth-whitening.md], kind: direct}
+
+- {q: "What should I do after getting a tooth pulled?", relevant: [aftercare.md], kind: paraphrase}
+- {q: "My gums bleed when I brush, is that bad?", relevant: [gum-care.md], kind: paraphrase}
+- {q: "I'm scared of the dentist, can you help?", relevant: [about-the-clinic.md, faq.md], kind: paraphrase}
+- {q: "Can I pay in installments?", relevant: [payments-and-fees.md], kind: paraphrase}
+- {q: "My kid needs a dentist", relevant: [childrens-dentistry.md], kind: paraphrase}
+- {q: "I knocked my front tooth out playing football", relevant: [emergency-care.md], kind: paraphrase}
+- {q: "Can you make my teeth look less yellow?", relevant: [teeth-whitening.md], kind: paraphrase}
+- {q: "I have a cavity", relevant: [fillings.md], kind: paraphrase}
+- {q: "Do you do Invisalign?", relevant: [services-we-do-not-offer.md], kind: paraphrase}
+- {q: "Can I be put to sleep for my treatment?", relevant: [services-we-do-not-offer.md], kind: paraphrase}
+- {q: "How do I get a copy of my dental records?", relevant: [privacy-and-records.md], kind: paraphrase}
+- {q: "What happens if I'm late?", relevant: [appointments-and-cancellations.md], kind: paraphrase}
+- {q: "I'm missing a tooth, how can you replace it?", relevant: [crowns-and-bridges.md], kind: paraphrase}
+- {q: "Does the nerve treatment hurt?", relevant: [root-canal-treatment.md], kind: paraphrase}
+
+- {q: "Do you accept Evergreen?", relevant: [insurance.md], kind: exact}
+- {q: "Is Unity Care accepted?", relevant: [insurance.md], kind: exact}
+- {q: "Does Sana Iqbal work on Fridays?", relevant: [our-dentists.md], kind: exact}
+- {q: "Is Dr. Khan in on Saturday?", relevant: [our-dentists.md], kind: exact}
+- {q: "Can I park on Cedar Lane?", relevant: [hours-and-location.md], kind: exact}
+- {q: "Does bus 17 stop near you?", relevant: [hours-and-location.md], kind: exact}
+- {q: "What is the fee for a fissure sealant?", relevant: [childrens-dentistry.md, price-list.pdf], kind: exact}
+- {q: "Price of a take-home whitening kit?", relevant: [teeth-whitening.md, price-list.pdf], kind: exact}
+- {q: "How much is a three-unit bridge?", relevant: [crowns-and-bridges.md, price-list.pdf], kind: exact}
+- {q: "Is (555) 010-2020 your phone number?", relevant: [hours-and-location.md, emergency-care.md, faq.md], kind: exact}
